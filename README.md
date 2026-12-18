@@ -78,6 +78,9 @@ I checked 30 random validation photos, then 10 dent and 10 scratch photos, compa
 
 ## Demo
 A private Gradio app in Colab (`app/app.py`, run with `share=False`). It first checks photo quality with OpenCV, then shows the damage boxes with the thresholds above.
+
+![Demo: a front-crash photo with lamp broken, crack and dent found](results/demo/demo_front_crash.png)
+*Test photo from Unsplash, not from CarDD. License plates blurred.*
 - **Quality check:** warns (but does not reject) when sharpness (Laplacian variance) is below 85 or brightness is below 78. Both limits are the 5th percentile of the CarDD photos.
 - **Test on photos from outside CarDD (Unsplash):**
   - A front-crash photo: lamp broken 0.89, crack 0.85, dent 0.71.
