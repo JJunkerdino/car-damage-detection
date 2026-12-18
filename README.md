@@ -3,6 +3,13 @@
 ## Problem
 Claim handlers look at photos to see what is damaged on a car. This project trains a model that finds and labels 6 types of car damage (dent, scratch, crack, glass shatter, lamp broken, tire flat) automatically, as a first check before a person reviews the claim.
 
+## Why I built this
+A self-learning project: I wanted to go through a full computer vision workflow myself, from checking raw data to a working demo. I kept notes of the questions I asked along the way and my own answers, in Thai with English translations: [learning_notes.md](learning_notes.md).
+
+> ไม่อยากได้รูปเดียวกันคนละ split ไม่อยากให้จำคำตอบ
+>
+> *"I don't want the same photo in different splits. I don't want the model to memorize the answer."* (why I removed duplicate photos)
+
 ## Data
 CarDD dataset (Wang et al., 2023): 4,000 car photos with 6 damage types. Used under the CarDD research license. **The photos, labels and trained models are not included in this repository.**
 
@@ -34,7 +41,17 @@ Damage size varies a lot: the median crack box covers about 1% of the photo, whi
 
 **Chosen model: exp02.** exp02 and exp03 were almost tied overall, so I chose the one with the best crack score (the hardest, smallest damage, which can appear anywhere on the car) and the smaller model. Trade-off: lamp broken dropped 0.033.
 
+> lamp เราก็รู้อยู่ว่ามันคือตรงไฟ ถ้าคิดว่ามีรอยมันก็ตรงไฟ แต่ crack มันคือทั้งคันเลย
+>
+> *"With lamp we already know where to look: if there is damage, it is at the lamp. But a crack can be anywhere on the whole car."*
+
 **Confidence threshold: 0.6 for glass, lamp and tire; 0.35 for dent, scratch and crack.** The model is a helper for a claim handler. Large damage is easy for both the model and a person, so a higher cut-off keeps the photo clean at almost no cost. Dent, scratch and crack are hard to see, even for people, so a lower cut-off lets the model point out more of them and the person checks them.
+
+> 3 อันมองยากจริง คนอาจจะแยกไม่ออกด้วยซ้ำ จะได้ช่วยกันดูทั้งคนทั้งโมเดล
+>
+> *"These 3 are really hard to see; a person may not even be able to tell them apart. This way the person and the model check together."*
+
+My first choice was 0.5 for everything, because I worried that a lower cut-off would fill the photo with boxes. I checked this with a count before deciding: even at 0.25 the model drew fewer boxes than the true labels (2.01 vs 2.15 per photo on val), so I changed my choice.
 
 ## Results (test set, used once)
 exp02 on the 374 test photos (785 boxes): **mAP50 0.787, mAP50-95 0.608** (precision 0.821, recall 0.758). Inference: 8.9 ms per photo on a Tesla T4 (measured on val).
