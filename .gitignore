@@ -1,0 +1,8 @@
+# Never upload the dataset, training runs or model weights (CarDD license)
+data/
+dataset/
+runs/
+*.zip
+*.pt
+*.jpg
+*.jpeg
